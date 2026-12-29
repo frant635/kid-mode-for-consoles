@@ -2,7 +2,7 @@
 
 Make an R36S or J36 Ultra kid-friendly: **power on, see covers, play, return to the covers**. No system lists, settings or apps for a child to get lost in or break.
 
-[![build](https://github.com/frant635/modo-kid-for-consoles/actions/workflows/build.yml/badge.svg)](https://github.com/frant635/modo-kid-for-consoles/actions/workflows/build.yml) [![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![build](https://github.com/frant635/kid-mode-for-consoles/actions/workflows/build.yml/badge.svg)](https://github.com/frant635/kid-mode-for-consoles/actions/workflows/build.yml) [![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Made for parents who want to give a child a cheap emulation console with a short, hand-picked list of games. It works with the software already on the console: there is no new firmware to flash.
 
