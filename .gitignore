@@ -1,0 +1,11 @@
+# claves: nunca subir
+*.pem
+*.jks
+*.idsig
+# generado, juegos y caratulas de terceros
+salida/
+*.apk
+caratulas/
+respaldo*/
+__pycache__/
+.DS_Store

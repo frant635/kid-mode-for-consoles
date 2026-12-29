@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<theme>
+	<formatVersion>4</formatVersion>
+	<view name="basic, detailed, video, grid">
+		<image name="background"><path>./fondo.png</path><pos>0 0</pos><size>1 1</size></image>
+		<text name="logoText"><pos>2 2</pos><visible>false</visible></text>
+	</view>
+	<view name="grid">
+		<imagegrid name="gamegrid">
+			<pos>0.02 0.02</pos><size>0.96 0.86</size>
+			<margin>0.02 0.02</margin><padding>0.02 0.03 0.02 0.03</padding>
+			<autoLayout>3 2</autoLayout><autoLayoutSelectedZoom>1.08</autoLayoutSelectedZoom>
+			<animateSelection>true</animateSelection>
+			<imageSource>image</imageSource><scrollDirection>vertical</scrollDirection>
+		</imagegrid>
+		<gridtile name="default"><padding>8 8 8 8</padding><imageColor>FFFFFFFF</imageColor><backgroundColor>FFFFFF00</backgroundColor><imageSizeMode>maxSize</imageSizeMode></gridtile>
+		<gridtile name="selected"><padding>8 8 8 8</padding><imageColor>FFFFFFFF</imageColor><backgroundColor>FFC400FF</backgroundColor><imageSizeMode>maxSize</imageSizeMode></gridtile>
+		<text name="md_name"><pos>0 0.89</pos><size>1 0.1</size><fontSize>0.055</fontSize><color>10304AFF</color><alignment>center</alignment><zIndex>40</zIndex></text>
+		<text name="md_lbl_rating, md_lbl_releasedate, md_lbl_developer, md_lbl_publisher, md_lbl_genre, md_lbl_players, md_lbl_lastplayed, md_lbl_playcount, md_developer, md_publisher, md_genre, md_players, md_playcount"><pos>2 2</pos><visible>false</visible></text>
+		<rating name="md_rating"><pos>2 2</pos><visible>false</visible></rating>
+		<datetime name="md_releasedate, md_lastplayed"><pos>2 2</pos><visible>false</visible></datetime>
+	</view>
+</theme>

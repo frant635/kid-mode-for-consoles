@@ -1,0 +1,1 @@
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android" android:accessibilityEventTypes="32" android:accessibilityFeedbackType="16" android:accessibilityFlags="32" android:canRequestFilterKeyEvents="true"/>
