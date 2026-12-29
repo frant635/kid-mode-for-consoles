@@ -1,15 +1,15 @@
-name: Bug / Fallo
-description: Something doesn't work / Algo no funciona
+name: Bug report
+description: Something doesn't work (English or Spanish)
 labels: [bug]
 body:
   - type: input
     id: console
-    attributes: {label: Console and system version / Consola y versión del sistema}
+    attributes: {label: Console and system version}
     validations: {required: true}
   - type: input
     id: game
-    attributes: {label: Game system / Sistema del juego, placeholder: "SNES, GBA…"}
+    attributes: {label: Game system, placeholder: "SNES, GBA…"}
   - type: textarea
     id: what
-    attributes: {label: What happens and how to repeat it / Qué pasa y cómo repetirlo, description: "No games, BIOS files, keys or network addresses / Sin juegos, BIOS, claves ni direcciones de red"}
+    attributes: {label: What happens and how to repeat it, description: "Don't include games, BIOS files, keys or network addresses."}
     validations: {required: true}

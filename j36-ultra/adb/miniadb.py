@@ -1,5 +1,6 @@
+# Minimal adb client over Wi-Fi, for when the official adb is not available. Usage: miniadb.py IP "command"...
 import socket,struct,sys,os,subprocess,base64
-D=os.path.dirname(os.path.abspath(__file__)); K=D+'/clave.pem'
+D=os.path.dirname(os.path.abspath(__file__)); K=D+'/key.pem'
 def key():
     if not os.path.exists(K): subprocess.run(['openssl','genrsa','-out',K,'2048'],check=True,stderr=subprocess.DEVNULL); os.chmod(K,0o600)
     m=subprocess.run(['openssl','rsa','-in',K,'-noout','-modulus'],check=True,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL).stdout.decode()
@@ -19,13 +20,13 @@ class Adb:
             if c==b'CNXN': s.banner=d.decode(errors='replace'); s.mx=min(b,4096); return
             if c==b'AUTH':
                 if st==0: s.tx(b'AUTH',2,0,sign(d)); st=1
-                elif st==1: print('ESPERANDO: aceptar en la consola',flush=True); s.tx(b'AUTH',3,0,pub()); st=2
+                elif st==1: print('WAITING: accept the prompt on the console',flush=True); s.tx(b'AUTH',3,0,pub()); st=2
     def tx(s,c,a,b,d=b''): s.s.sendall(struct.pack('<4sIIIII',c,a,b,len(d),sum(d)&0xffffffff,struct.unpack('<I',c)[0]^0xffffffff)+d)
     def rd(s,n):
         b=b''
         while len(b)<n:
             x=s.s.recv(n-len(b))
-            if not x: raise EOFError('conexion cerrada')
+            if not x: raise EOFError('connection closed')
             b+=x
         return b
     def rx(s):
@@ -36,7 +37,7 @@ class Adb:
             c,a,b,d=s.rx()
             if b!=s.id: continue
             if c==b'OKAY': return s.id,a
-            if c==b'CLSE': raise IOError('rechazado '+svc)
+            if c==b'CLSE': raise IOError('refused '+svc)
     def sh(s,cmd,raw=False):
         l,r=s.open('shell:'+cmd); o=b''
         while True:

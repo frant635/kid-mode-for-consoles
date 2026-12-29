@@ -1,6 +1,6 @@
 import sys,struct,time,glob,os; sys.path.insert(0,sys.argv[0].rsplit('/',1)[0])
 from miniadb import Adb
-a=Adb(sys.argv[1]); l,b=a.open('sync:'); ok=0; mal=[]
+a=Adb(sys.argv[1]); l,b=a.open('sync:'); ok=0; bad=[]
 def w(x):
     acks=0
     for i in range(0,len(x),4096):
@@ -16,6 +16,6 @@ for f in sorted(glob.glob(sys.argv[2]+'/*.jpg')):
         if c==b'WRTE':
             a.tx(b'OKAY',l,b)
             if z[:4]==b'OKAY': ok+=1
-            else: mal.append((f,z))
+            else: bad.append((f,z))
             break
-print('copiadas',ok,'mal',mal[:3])
+print('copied',ok,'failed',bad[:3])

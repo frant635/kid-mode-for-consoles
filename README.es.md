@@ -1,6 +1,8 @@
-# Modo kid for consoles
+# Modo niño para consolas retro (R36S, J36 Ultra)
 
-Convierte una consola retro barata en algo que un niño puede usar solo: **enciende, ve carátulas, juega y vuelve a las carátulas**. Sin menús de sistemas, ajustes ni aplicaciones que lo confundan o desconfiguren la consola.
+Convierte una R36S o una J36 Ultra en una consola que un niño puede usar solo: **enciende, ve carátulas, juega y vuelve a las carátulas**. Sin menús de sistemas, ajustes ni aplicaciones que lo confundan o desconfiguren la consola.
+
+Pensado para familias que quieren regalar una consola barata con una lista corta de juegos elegidos. Funciona con el sistema que ya trae la consola: no hay que instalar otro firmware.
 
 [English](README.md) · **Español**
 
@@ -13,7 +15,9 @@ Otros modelos, aunque se parezcan por fuera, pueden llevar otro sistema. **Compr
 
 > **Este proyecto no incluye juegos, BIOS ni carátulas.** Usa juegos que tengas derecho a usar. Haz una copia de tu tarjeta antes de empezar. Lo usas bajo tu responsabilidad.
 
-## J36 Ultra
+## J36 Ultra (Android)
+
+Las carpetas, los comandos y sus mensajes están en inglés. Los avisos en la consola salen en español si la consola está en español.
 
 ### Qué hace
 - **A** abre el juego. **Start 2 segundos** vuelve a las carátulas.
@@ -30,10 +34,10 @@ Necesitas un ordenador con [adb](https://developer.android.com/tools/releases/pl
 3. Compila:
    ```bash
    cd j36-ultra
-   JAVA_HOME=… BUILD_TOOLS=…/build-tools/30.0.3 ANDROID_JAR=…/android-22/android.jar CLAVE=~/modo-kid.jks ./compilar/compilar.sh
+   JAVA_HOME=… BUILD_TOOLS=…/build-tools/30.0.3 ANDROID_JAR=…/android-22/android.jar KEYSTORE=~/kidmode.jks ./scripts/build.sh
    ```
-   Guarda bien `modo-kid.jks`: sin esa clave no podrás actualizar la aplicación, solo desinstalarla y volver a instalarla.
-4. Escribe un `juegos.txt` con un juego por línea, en el orden en que deben salir. Usa las carpetas de `games/` de la tarjeta:
+   Guarda bien `kidmode.jks`: sin esa clave no podrás actualizar la aplicación, solo desinstalarla y volver a instalarla.
+4. Escribe un `games.txt` con un juego por línea, en el orden en que deben salir. Usa las carpetas de `games/` de la tarjeta:
    ```
    snes/Mi juego.sfc
    gb/Otro juego.gb
@@ -41,24 +45,24 @@ Necesitas un ordenador con [adb](https://developer.android.com/tools/releases/pl
    Sistemas admitidos: `nes snes gb gbc gba md gg ps1 arcade`.
 5. Con la tarjeta en el ordenador, crea la lista y descarga las carátulas:
    ```bash
-   python3 tarjeta/lista.py /ruta/de/la/tarjeta juegos.txt
-   python3 tarjeta/caratulas.py juegos.txt caratulas
+   python3 card/make_list.py /ruta/de/la/tarjeta games.txt
+   python3 card/get_covers.py games.txt covers
    ```
-   `lista.py` no mueve ni borra juegos, y deja una copia de la lista anterior.
+   `make_list.py` no mueve ni borra juegos, y deja una copia de la lista anterior.
 6. Pon la tarjeta en la consola e instala (este script todavía no se ha probado en una consola; durante el desarrollo se instaló con las herramientas de `adb/`):
    ```bash
-   CONSOLA=192.168.x.x ./compilar/instalar.sh caratulas
+   CONSOLE=192.168.x.x ./scripts/install.sh covers
    ```
-7. En la consola elige **Modo kid** y **Siempre**. Reiníciala y comprueba que arranca en las carátulas.
+7. En la consola elige **Kid mode** y **Siempre**. Reiníciala y comprueba que arranca en las carátulas.
 
-`compilar/probar.sh` pulsa los botones de verdad y comprueba el ciclo completo. No lo uses mientras alguien juega.
+`scripts/test.sh` pulsa los botones de verdad y comprueba el ciclo completo. No lo uses mientras alguien juega.
 
 ### Quitarlo
 ```bash
 adb connect 192.168.x.x:5555
 adb shell pm uninstall peque.kid
 ```
-Vuelve el menú original. Las partidas quedan en `Android/data/com.xugame.gameconsole/files/partidas`, y la configuración anterior del emulador, en `retroarch.cfg.original`, en la carpeta de al lado.
+Vuelve el menú original. Las partidas quedan en `Android/data/com.xugame.gameconsole/files/saves`, y la configuración anterior del emulador, en `retroarch.cfg.original`, en la carpeta de al lado.
 
 ### Privacidad y permisos
 La aplicación no pide acceso a internet y no guarda ni envía lo que se pulsa. Usa el servicio de accesibilidad solo para filtrar botones y vigilar qué pantalla está delante. `WRITE_SECURE_SETTINGS` le permite volver a activar ese filtro si se apaga.
@@ -73,22 +77,22 @@ Si dejas la depuración por wifi activada, usa la consola solo en redes de confi
 
 ## R36S (ArkOS)
 
-1. Escribe `juegos.txt` con `carpeta/archivo|Nombre visible`, por ejemplo `nes/juego.zip|Mi juego`.
+1. Escribe `games.txt` con `carpeta/archivo|Nombre visible`, por ejemplo `nes/juego.zip|Mi juego`.
 2. Prepara la tarjeta de juegos (partición `EASYROMS`):
    ```bash
-   python3 r36s/preparar_tarjeta.py /ruta/EASYROMS juegos.txt
+   python3 r36s/prepare_card.py /ruta/EASYROMS games.txt
    ```
    Cambia los favoritos por los de tu lista. No mueve juegos y deja una copia de cada `gamelist.xml`.
 3. Añade las carátulas a cada `gamelist.xml`, por ejemplo con el buscador de ArkOS.
-4. En la consola abre **Ports → 000 PULSA A PARA PREPARAR LA CONSOLA**. Se reinicia sola en modo niño.
+4. En la consola abre **Ports → 000 PRESS A TO SET UP KID MODE**. Se reinicia sola en modo niño.
 
 Para salir de un juego, mantén **Start 2 segundos**.
 
-**Volver al modo normal:** copia `_peque/Restaurar modo normal.sh` a `ports/` y ábrelo desde la consola. Devuelve la configuración que había antes de instalar.
+**Volver al modo normal:** copia `_kidmode/Restore normal mode.sh` a `ports/` y ábrelo desde la consola. Devuelve la configuración que había antes de instalar.
 
 ## Colaborar
 
-Lee [CONTRIBUTING.md](CONTRIBUTING.md). Lo que más ayuda: probar otras consolas y aclarar los problemas conocidos.
+Puedes escribir en español. Lee [CONTRIBUTING.md](CONTRIBUTING.md) (en inglés). Lo que más ayuda: probar otras consolas y aclarar los problemas conocidos.
 
 ## Autoría
 

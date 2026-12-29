@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Descarga la caja de cada juego desde thumbnails.libretro.com (las imagenes son de sus duenos: uso personal).
-Uso: caratulas.py juegos.txt CARPETA      Luego: adb push CARPETA/. /sdcard/ModoKid/"""
+"""Downloads box art from thumbnails.libretro.com (images belong to their owners: personal use).
+Usage: get_covers.py games.txt FOLDER      Then: ./scripts/install.sh FOLDER"""
 import html, os, re, sys, urllib.parse, urllib.request
 if len(sys.argv) != 3: sys.exit(__doc__)
 S = dict(snes='Nintendo - Super Nintendo Entertainment System', nes='Nintendo - Nintendo Entertainment System', gb='Nintendo - Game Boy', gbc='Nintendo - Game Boy Color', gba='Nintendo - Game Boy Advance', md='Sega - Mega Drive - Genesis', gg='Sega - Game Gear', ps1='Sony - PlayStation', arcade='MAME')
@@ -9,7 +9,7 @@ def get(u): return urllib.request.urlopen(urllib.request.Request(u, headers={'Us
 def norm(x):
     x = re.sub(r'\(.*?\)|\[.*?\]', '', x).strip(); x = re.sub(r'^(.*?), The\b', r'The \1', x)
     return re.sub(r'[^a-z0-9]', '', x.replace('_', '&').lower())
-idx = {}; os.makedirs(sys.argv[2], exist_ok=True); falta = []; n = 0
+idx = {}; os.makedirs(sys.argv[2], exist_ok=True); missing = []; n = 0
 for l in open(sys.argv[1], encoding='utf8'):
     l = l.strip()
     if not l or l.startswith('#'): continue
@@ -24,7 +24,7 @@ for l in open(sys.argv[1], encoding='utf8'):
     for x in c[:12]:
         try: d = get(base + urllib.parse.quote(x))
         except OSError: continue
-        if d[:4] == b'\x89PNG':  # Android reconoce la imagen por su contenido, aunque se llame .jpg
+        if d[:4] == b'\x89PNG':  # Android detects the type from the content, even when named .jpg
             open(o, 'wb').write(d); n += 1; break
-    else: falta.append(l)
-print(n, 'caratulas listas'); print('Sin caja (se usara la imagen que haya junto al juego):', falta or 'ninguna')
+    else: missing.append(l)
+print(n, 'covers ready'); print('No box art (the image next to the game will be used):', missing or 'none')

@@ -11,11 +11,11 @@ import android.widget.*;
 import java.io.*;
 import java.util.*;
 
-/** Una sola pantalla: caratulas. A abre el juego; al salir se vuelve aqui. */
+/** The only screen: a grid of covers. A opens a game; leaving it returns here. */
 public class Inicio extends Activity {
     static final String SD = "/storage/sdcard1";
     static final String EMU = "com.xugame.gameconsole", MENU = "com.xugame.gameconsoleMenu";
-    static final int[] CLAVE = {19,19,20,20}; // adulto: mantener L1 y R1, y pulsar arriba, arriba, abajo, abajo
+    static final int[] CLAVE = {19,19,20,20}; // adult access: hold L1 and R1, press up, up, down, down
     boolean l1, r1; static final java.util.concurrent.Executor LECTOR = java.util.concurrent.Executors.newFixedThreadPool(2);
     static class Juego { String tipo, ruta, nombre; }
     final List<Juego> juegos = new ArrayList<Juego>();
@@ -24,12 +24,12 @@ public class Inicio extends Activity {
     LruCache<String,Bitmap> cache = new LruCache<String,Bitmap>(24 << 20) { protected int sizeOf(String k, Bitmap b) { return b.getByteCount(); } };
     final Runnable reintento = new Runnable() { public void run() { cargar(); } };
 
-    /** Cierra del todo el juego anterior; si no, el emulador seguiria mostrandolo al abrir otro. */
+    /** Fully closes the previous game; otherwise the emulator keeps showing it when another one opens. */
     final Runnable cerrar = new Runnable() { public void run() { ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).killBackgroundProcesses(EMU); } };
 
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        // Si algo falla, se reinicia en silencio: un "se detuvo" podria quitar al modo kid como pantalla de inicio.
+        // On a crash, restart silently: a "has stopped" dialog could remove kid mode as the home screen.
         Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() { public void uncaughtException(Thread t, Throwable e) { android.util.Log.e("ModoKid", "fallo", e); android.os.Process.killProcess(android.os.Process.myPid()); } });
         LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL);
         l.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF1B4F9C, 0xFF0B1E44}));
@@ -53,7 +53,7 @@ public class Inicio extends Activity {
         cargar();
         Guardia.adulto(this, false); proteger();
         String s = android.provider.Settings.Secure.getString(getContentResolver(), "enabled_accessibility_services");
-        if (s == null || !s.contains("peque.kid")) Toast.makeText(this, "Adulto: falta activar la proteccion de botones", 1).show();
+        if (s == null || !s.contains("peque.kid")) Toast.makeText(this, txt("Adult: button protection is off", "Adulto: falta activar la protección de botones"), 1).show();
     }
     protected void onPause() { super.onPause(); h.removeCallbacks(reintento); h.removeCallbacks(cerrar); h.removeCallbacks(revisar); int i = grid.getSelectedItemPosition(); if (i >= 0) getPreferences(0).edit().putInt("pos", i).commit(); }
 
@@ -74,18 +74,20 @@ public class Inicio extends Activity {
             ad.notifyDataSetChanged();
         }
         boolean no = juegos.isEmpty() || !f.exists();
-        aviso.setText("Pon la tarjeta de juegos"); aviso.setVisibility(no ? View.VISIBLE : View.GONE); grid.setVisibility(no ? View.GONE : View.VISIBLE);
+        aviso.setText(txt("Insert the games card", "Pon la tarjeta de juegos")); aviso.setVisibility(no ? View.VISIBLE : View.GONE); grid.setVisibility(no ? View.GONE : View.VISIBLE);
         titulo.setVisibility(no ? View.GONE : View.VISIBLE);
         if (no) { juegos.clear(); ad.notifyDataSetChanged(); h.postDelayed(reintento, 2000); } else elegir();
     }
-    /** Marca el ultimo juego usado y muestra su nombre, aunque aun no se haya pulsado ningun boton. */
+    /** Selects the last game played and shows its name before any button is pressed. */
     void elegir() {
         final int p = Math.min(getPreferences(0).getInt("pos", 0), juegos.size() - 1);
         titulo.setText(juegos.get(p).nombre);
         grid.post(new Runnable() { public void run() { if (juegos.isEmpty()) return; grid.requestFocusFromTouch(); grid.setSelection(p); } });
     }
+    /** On-screen text follows the console language: Spanish, or English for any other. */
+    static String txt(String en, String es) { return Locale.getDefault().getLanguage().equals("es") ? es : en; }
     static String bonito(String n) {
-        if (n.equals("tmnt")) return "Tortugas Ninja"; if (n.equals("simpsons")) return "Los Simpson"; if (n.equals("tumblep")) return "Tumble Pop"; return n;
+        if (n.equals("tmnt")) return txt("Ninja Turtles", "Tortugas Ninja"); if (n.equals("simpsons")) return txt("The Simpsons", "Los Simpson"); if (n.equals("tumblep")) return "Tumble Pop"; return n;
     }
     static String nucleo(String t) {
         if (t.equals("NES")) return "fceumm"; if (t.equals("SNES")) return "snes9x2005"; if (t.equals("GB") || t.equals("GBC")) return "tgbdual";

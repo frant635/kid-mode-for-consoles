@@ -19,4 +19,4 @@ jobs:
           python3 -m py_compile $(git ls-files '*.py')
           git ls-files -z '*.sh' | xargs -0 -n1 bash -n
       - name: Build app
-        run: BUILD_TOOLS="$ANDROID_HOME/build-tools/30.0.3" ANDROID_JAR="$ANDROID_HOME/platforms/android-22/android.jar" CLAVE="$RUNNER_TEMP/ci.jks" ./j36-ultra/compilar/compilar.sh
+        run: BUILD_TOOLS="$ANDROID_HOME/build-tools/30.0.3" ANDROID_JAR="$ANDROID_HOME/platforms/android-22/android.jar" KEYSTORE="$RUNNER_TEMP/ci.jks" ./j36-ultra/scripts/build.sh

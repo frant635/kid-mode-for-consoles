@@ -1,11 +1,11 @@
-# claves: nunca subir
+# keys: never commit
 *.pem
 *.jks
 *.idsig
-# generado, juegos y caratulas de terceros
-salida/
+# build output and third-party covers
+out/
 *.apk
-caratulas/
-respaldo*/
+covers/
+backup*/
 __pycache__/
 .DS_Store
